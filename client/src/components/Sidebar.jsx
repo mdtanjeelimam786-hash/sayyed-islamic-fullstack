@@ -1,12 +1,93 @@
-import { NavLink } from "react-router-dom";
-import { Home, BookOpen, Clock3, Compass, ScrollText, CircleDot, CalendarDays, Calculator, Library, Users, Settings, LogOut, MoonStar } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  LayoutGrid,
+  BookOpen,
+  Clock3,
+  Compass,
+  ScrollText,
+  CalendarDays,
+  Calculator,
+  Library,
+  Building2,
+  Settings,
+  LogOut
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-const links = [
-  ["Overview","/",Home],["Al-Qur'an","/quran",BookOpen],["Prayer Times","/prayer-times",Clock3],["Qibla Direction","/qibla",Compass],
-  ["Hadith","/hadith",ScrollText],["Tasbeeh","/tasbeeh",CircleDot],["Islamic Calendar","/calendar",CalendarDays],
-  ["Zakat Calculator","/zakat",Calculator],["Islamic Library","/library",Library],["Mosque & Community","/community",Users],["Settings","/settings",Settings]
+import {
+  CornerFiligree,
+  SayyedLogoMark,
+  SidebarMosqueSilhouette,
+  TasbeehIcon
+} from "./IslamicOrnaments";
+
+const NAV_ITEMS = [
+  { label: "Overview", to: "/", icon: LayoutGrid, end: true },
+  { label: "Al-Qur'an", to: "/quran", icon: BookOpen },
+  { label: "Prayer Times", to: "/prayer-times", icon: Clock3 },
+  { label: "Qibla Direction", to: "/qibla", icon: Compass },
+  { label: "Hadith", to: "/hadith", icon: ScrollText },
+  { label: "Tasbeeh", to: "/tasbeeh", icon: TasbeehIcon },
+  { label: "Islamic Calendar", to: "/calendar", icon: CalendarDays },
+  { label: "Zakat Calculator", to: "/zakat", icon: Calculator },
+  { label: "Islamic Library", to: "/library", icon: Library },
+  { label: "Mosque & Community", to: "/community", icon: Building2 },
+  { label: "Settings", to: "/settings", icon: Settings }
 ];
-export default function Sidebar() {
+
+export default function Sidebar({ mobileOpen, onClose }) {
   const { logout } = useAuth();
-  return <aside className="sidebar"><div className="brand"><div className="brand-mark"><MoonStar size={25}/></div><div><b>SAYYED</b><span>ISLAMIC</span></div></div><div className="side-label">YOUR SPACE</div><nav>{links.map(([label,to,Icon])=><NavLink key={to} to={to} end={to==="/"} className={({isActive})=>`nav-link ${isActive?"active":""}`}><Icon size={18}/><span>{label}</span></NavLink>)}</nav><div className="side-bottom"><div className="quote">“Indeed, in the remembrance of Allah do hearts find rest.”<small>— Qur'an 13:28</small></div><button className="nav-link logout" onClick={logout}><LogOut size={18}/> Sign out</button></div></aside>;
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    if (onClose) onClose();
+    navigate("/login");
+  };
+
+  return (
+    <>
+      <div
+        className={`sidebar-overlay ${mobileOpen ? "open" : ""}`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside className={`sidebar ${mobileOpen ? "open" : ""}`} aria-label="Main navigation">
+        <CornerFiligree className="sidebar-filigree-top" />
+
+        <div className="sidebar-brand">
+          <SayyedLogoMark size={62} />
+          <div className="sidebar-brand-title">SAYYED ISLAMIC</div>
+          <div className="sidebar-brand-sub">Faith • Knowledge • Peace</div>
+        </div>
+
+        <nav className="sidebar-nav">
+          {NAV_ITEMS.map(({ label, to, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={onClose}
+              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+            >
+              <Icon size={16} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <SidebarMosqueSilhouette />
+          <p className="sidebar-duaa">
+            May Allah accept
+            <br />
+            our deeds
+          </p>
+          <button type="button" className="nav-link logout-btn" onClick={handleLogout}>
+            <LogOut size={16} />
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
 }
